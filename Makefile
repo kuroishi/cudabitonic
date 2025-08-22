@@ -1,7 +1,7 @@
 CC = /usr/local/cuda/bin/nvcc
 
 all: main.cu
-	$(CC) -o bitonic $<
+	$(CC) -arch=sm_89 -o bitonic $<
 
 .PHONY: clean
 clean:
