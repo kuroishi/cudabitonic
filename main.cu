@@ -7,69 +7,72 @@
 89
 */
 
+const uint32_t N = 64;
+
 __global__
 void bitonic_sort_kernel(int *a, int dist, int main_block_idx) {
-
   //printf("dist: %d\n", dist);
   //printf("a[0]: %d\n", a[0]);
   //a[0] = 10;
-
   bool up = ((threadIdx.x >> main_block_idx) & 2) == 0;
-
   if ((threadIdx.x & dist) == 0 && (a[threadIdx.x] > a[threadIdx.x | dist]) == up) {
     int t = a[threadIdx.x];
     a[threadIdx.x] = a[threadIdx.x | dist];
     a[threadIdx.x | dist] = t;
   }
-
-  //  int idx = threadIdx.x + blockIdx.x * blockDim.x;
-  //  ret = a[idx] + dist;
-  //  printf("%d", ret);
 }
 
-int main()
+int init(int *a) {
+  int idx = 0;
+  char buf[16];
+  FILE *fp = fdopen(0, "r");
+  if (fp == NULL) {
+	  fprintf(stderr, "error\n");
+	  return -1;
+  }
+  while (fgets(buf, sizeof(buf), stdin) != NULL) {
+	  if (sscanf(buf, "%d", &a[idx++]) != 1) {
+	      fprintf(stderr, "error\n");
+	      return -1;
+	  }
+	  if (idx == N) {
+		  break;
+	  }
+  }
+  fclose(fp);
+  return 0;
+}
+
+int main(int argc, char *argv[])
 {
-
-  const uint32_t N = 4194304;
-  int a[N] = {80,93,31,62,47,44,82,69,60,32,78,30,88,1,90,77};
-  //  int c[N];
+  int a[N];
   int *d_a;
-    //*d_c;
-    //*d_b, *d_c;
+  init(a);
 
+  // alloc memory for cuda
   cudaMalloc((void **)&d_a, N * sizeof(int));
-  //  cudaMalloc((void **)&d_b, N * sizeof(int));
-  //  cudaMalloc((void **)&d_c, N * sizeof(int));
 
+  // copy memory host -> device
   cudaMemcpy(d_a, a, N * sizeof(int), cudaMemcpyHostToDevice);
-  //  cudaMemcpy(d_b, b, N * sizeof(int), cudaMemcpyHostToDevice);
 
-  //int blockSize = 1;
-  //int gridSize = (N + blockSize - 1) / blockSize;
-
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 6; i++) {
     for (int j = 0; j <= i; j++) {
       int dist = 1 << (i - j);
-      bitonic_sort_kernel<<<1, 16>>>(d_a, dist, i);
+      // call parallel function
+      bitonic_sort_kernel<<<1, N>>>(d_a, dist, i);
+      // wait
       cudaDeviceSynchronize();
     }
   }
+  // copy memory device -> host
   cudaMemcpy(a, d_a, N * sizeof(int), cudaMemcpyDeviceToHost);
-  
+
   for (int i = 0; i < N; i++) {
     printf("a[%d] = %d\n", i, a[i]);
   }
-  /*
-  cudaError_t err = cudaGetLastError();
-  if (err != cudaSuccess) {
-    fprintf(stderr, "CUDA Error: %s\n", cudaGetErrorString(err));
-    return -1;
-  }
-  */
-  
+
+  // free memory
   cudaFree(d_a);
-  //  cudaFree(d_b);
-  //  cudaFree(d_c);
 
   return 0;
 }
