@@ -47,6 +47,7 @@ int main(int argc, char *argv[])
 {
   int a[N];
   int *d_a;
+  
   init(a);
 
   // alloc memory for cuda
