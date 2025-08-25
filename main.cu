@@ -3,8 +3,8 @@
 #include <stdlib.h>
 
 /*
-% /usr/local/cuda/bin/__nvcc_device_query
-89
+  % /usr/local/cuda/bin/__nvcc_device_query
+  89
 */
 
 const uint32_t N = 64;
@@ -27,17 +27,17 @@ int init(int *a) {
   char buf[16];
   FILE *fp = fdopen(0, "r");
   if (fp == NULL) {
-	  fprintf(stderr, "error\n");
-	  return -1;
+    fprintf(stderr, "error\n");
+    return -1;
   }
   while (fgets(buf, sizeof(buf), stdin) != NULL) {
-	  if (sscanf(buf, "%d", &a[idx++]) != 1) {
-	      fprintf(stderr, "error\n");
-	      return -1;
-	  }
-	  if (idx == N) {
-		  break;
-	  }
+    if (sscanf(buf, "%d", &a[idx++]) != 1) {
+      fprintf(stderr, "error\n");
+      return -1;
+    }
+    if (idx == N) {
+      break;
+    }
   }
   fclose(fp);
   return 0;
