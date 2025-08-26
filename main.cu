@@ -1,13 +1,14 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <math.h>
 
 /*
   % /usr/local/cuda/bin/__nvcc_device_query
   89
 */
 
-const uint32_t N = 64;
+const uint32_t N = 1024;
 
 __global__
 void bitonic_sort_kernel(int *a, int dist, int main_block_idx) {
@@ -48,7 +49,7 @@ int main(int argc, char *argv[])
 {
   int a[N];
   int *d_a;
-  
+
   init(a);
 
   // alloc memory for cuda
@@ -57,7 +58,7 @@ int main(int argc, char *argv[])
   // copy memory host -> device
   cudaMemcpy(d_a, a, N * sizeof(int), cudaMemcpyHostToDevice);
 
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < (int)log2(N); i++) {
     for (int j = 0; j <= i; j++) {
       int dist = 1 << (i - j);
       // call parallel function
