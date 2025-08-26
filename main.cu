@@ -8,7 +8,7 @@
   89
 */
 
-const uint32_t N = 1024;
+#define N 1024
 
 __global__
 void bitonic_sort_kernel(int *a, int dist, int main_block_idx) {
