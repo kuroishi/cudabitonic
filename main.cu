@@ -37,7 +37,7 @@ int init(int *a) {
       fprintf(stderr, "error\n");
       return -1;
     }
-    if (idx == N) {
+    if (idx == N * 1024) {
       break;
     }
   }
@@ -47,30 +47,30 @@ int init(int *a) {
 
 int main(int argc, char *argv[])
 {
-  int a[N];
+  int a[N * 1024];
   int *d_a;
 
   init(a);
 
   // alloc memory for cuda
-  cudaMalloc((void **)&d_a, N * sizeof(int));
+  cudaMalloc((void **)&d_a, N * 1024 * sizeof(int));
 
   // copy memory host -> device
-  cudaMemcpy(d_a, a, N * sizeof(int), cudaMemcpyHostToDevice);
+  cudaMemcpy(d_a, a, N * 1024 * sizeof(int), cudaMemcpyHostToDevice);
 
-  for (int i = 0; i < (int)log2(N); i++) {
+  for (int i = 0; i < (int)log2(N * 1024); i++) {
     for (int j = 0; j <= i; j++) {
       int dist = 1 << (i - j);
       // call parallel function
-      bitonic_sort_kernel<<<1, N>>>(d_a, dist, i);
+      bitonic_sort_kernel<<<1024, N>>>(d_a, dist, i);
       // wait
       cudaDeviceSynchronize();
     }
   }
   // copy memory device -> host
-  cudaMemcpy(a, d_a, N * sizeof(int), cudaMemcpyDeviceToHost);
+  cudaMemcpy(a, d_a, N * 1024 * sizeof(int), cudaMemcpyDeviceToHost);
 
-  for (int i = 0; i < N; i++) {
+  for (int i = 0; i < N * 1024; i++) {
     printf("a[%d] = %d\n", i, a[i]);
   }
 
