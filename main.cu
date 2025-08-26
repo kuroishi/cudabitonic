@@ -14,11 +14,12 @@ void bitonic_sort_kernel(int *a, int dist, int main_block_idx) {
   //printf("dist: %d\n", dist);
   //printf("a[0]: %d\n", a[0]);
   //a[0] = 10;
-  bool up = ((threadIdx.x >> main_block_idx) & 2) == 0;
-  if ((threadIdx.x & dist) == 0 && (a[threadIdx.x] > a[threadIdx.x | dist]) == up) {
-    int t = a[threadIdx.x];
-    a[threadIdx.x] = a[threadIdx.x | dist];
-    a[threadIdx.x | dist] = t;
+  int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  bool up = ((idx >> main_block_idx) & 2) == 0;
+  if ((idx & dist) == 0 && (a[idx] > a[idx | dist]) == up) {
+    int t = a[idx];
+    a[idx] = a[idx | dist];
+    a[idx | dist] = t;
   }
 }
 
