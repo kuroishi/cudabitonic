@@ -4,15 +4,15 @@
 #include <math.h>
 
 /*
-% /usr/local/cuda/bin/nvcc -o checkcudaprop checkcudaprop.cc -I/usr/local/cuda/include
-nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lt
-o>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress w
-arning).
-% ./checkcudaprop
-Device: NVIDIA GeForce RTX 4060 Ti
-Maximum number of threads per block:1024
-Max dimension size of a thread block (x,y,z): (1024,1024,64)
-Max dimension size of a grid size    (x,y,z): (2147483647,65535,65535)
+  % /usr/local/cuda/bin/nvcc -o checkcudaprop checkcudaprop.cc -I/usr/local/cuda/include
+  nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lt
+  o>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress w
+  arning).
+  % ./checkcudaprop
+  Device: NVIDIA GeForce RTX 4060 Ti
+  Maximum number of threads per block:1024
+  Max dimension size of a thread block (x,y,z): (1024,1024,64)
+  Max dimension size of a grid size    (x,y,z): (2147483647,65535,65535)
 */
 
 /*
